@@ -1088,7 +1088,7 @@ mark {
   };
 
   function getMessageType(msg) {
-    if (msg.sender === '?') return 'system';
+    if (msg.sender === '?' || msg.sender === '') return 'system';
     if (TYPE_PATTERNS.document.test(msg.content)) return 'document';
     if (TYPE_PATTERNS.url.test(msg.content)) return 'url';
     return 'text';
@@ -1115,6 +1115,20 @@ mark {
   }
 
   // ============================================================
+  // FEISHU OPEN_ID → DISPLAY NAME
+  // ============================================================
+  function resolveSenderDisplayName(sender, groupKey) {
+    // Not a Feishu open_id — use as-is
+    if (typeof sender !== 'string' || !sender.startsWith('ou_')) return sender;
+    // Feishu open_id: derive from group name in P2P chats
+    if (!data || !data.groups[groupKey]) return sender;
+    var groupName = data.groups[groupKey].group_name || '';
+    // Strip trailing parenthetical like (另一个), (2), etc.
+    var cleaned = groupName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    return cleaned || sender;
+  }
+
+  // ============================================================
   // EXTRACT PERSONS
   // ============================================================
   function extractPersons() {
@@ -1123,13 +1137,14 @@ mark {
     var groups = data.groups;
     Object.keys(groups).forEach(function(gk) {
       (groups[gk].messages || []).forEach(function(msg) {
-        if (msg.sender === '?') return;
-        if (!map[msg.sender]) {
-          map[msg.sender] = { total: 0, groups: {} };
+        if (msg.sender === '?' || msg.sender === '') return;
+        var displayName = resolveSenderDisplayName(msg.sender, gk);
+        if (!map[displayName]) {
+          map[displayName] = { total: 0, groups: {} };
         }
-        map[msg.sender].total++;
-        if (!map[msg.sender].groups[gk]) map[msg.sender].groups[gk] = 0;
-        map[msg.sender].groups[gk]++;
+        map[displayName].total++;
+        if (!map[displayName].groups[gk]) map[displayName].groups[gk] = 0;
+        map[displayName].groups[gk]++;
       });
     });
     // Return as sorted array for convenience
@@ -1146,7 +1161,7 @@ mark {
     var msgs = data.groups[groupKey].messages || [];
     var count = 0;
     for (var i = 0; i < msgs.length; i++) {
-      if (msgs[i].sender === personName) count++;
+      if (resolveSenderDisplayName(msgs[i].sender, groupKey) === personName) count++;
     }
     return count;
   }
@@ -1179,7 +1194,7 @@ mark {
       if (!Array.isArray(g.messages)) throw new Error(`群组 "${key}" 缺少 messages 数组`);
       for (let i = 0; i < g.messages.length; i++) {
         const m = g.messages[i];
-        if (!m.timestamp || !m.sender || m.content === undefined) {
+        if (!m.timestamp || typeof m.sender !== 'string' || m.content === undefined) {
           throw new Error(`群组 "${g.group_name}" 第 ${i+1} 条消息缺少必需字段（timestamp/sender/content）`);
         }
       }
@@ -1533,14 +1548,16 @@ mark {
     var q = searchQuery.toLowerCase();
 
     return msgs.filter(function(m) {
-      // Person filter
-      if (currentPerson && m.sender !== currentPerson) return false;
+      // Person filter (compare against resolved display name)
+      if (currentPerson && resolveSenderDisplayName(m.sender, currentGroupKey) !== currentPerson) return false;
       // Type filter
       if (messageType !== 'all' && getMessageType(m) !== messageType) return false;
       // Search query
       if (q) {
+        var dName = resolveSenderDisplayName(m.sender, currentGroupKey);
         return m.content.toLowerCase().indexOf(q) !== -1 ||
-               m.sender.toLowerCase().indexOf(q) !== -1;
+               m.sender.toLowerCase().indexOf(q) !== -1 ||
+               dName.toLowerCase().indexOf(q) !== -1;
       }
       return true;
     });
@@ -1571,8 +1588,9 @@ mark {
     messageList.innerHTML = sorted.map(function(msg) {
       var type = getMessageType(msg);
       var isSys = type === 'system';
-      var avatarLetter = isSys ? '' : msg.sender.charAt(0).toUpperCase();
-      var senderName = isSys ? '系统消息' : highlightText(msg.sender, searchQuery);
+      var displayName = isSys ? '系统消息' : resolveSenderDisplayName(msg.sender, currentGroupKey);
+      var avatarLetter = isSys ? '' : displayName.charAt(0).toUpperCase();
+      var senderName = isSys ? '系统消息' : highlightText(displayName, searchQuery);
       var content = highlightText(msg.content, searchQuery);
       var time = escapeHtml(msg.timestamp);
       var typeIcon = getTypeIcon(type);
