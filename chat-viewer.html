@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聊天记录查看器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — Pinterest-inspired tokens from DESIGN.md
+   ============================================================ */
+:root {
+  /* Brand & Accent */
+  --color-primary: #e60023;
+  --color-primary-pressed: #cc001f;
+
+  /* Surface */
+  --color-canvas: #ffffff;
+  --color-surface-soft: #fbfbf9;
+  --color-surface-card: #f6f6f3;
+  --color-secondary-bg: #e5e5e0;
+  --color-secondary-pressed: #c8c8c1;
+  --color-surface-dark: #262622;
+  --color-hairline: #dadad3;
+  --color-hairline-soft: #e5e5e0;
+
+  /* Text */
+  --color-ink: #000000;
+  --color-ink-soft: #211922;
+  --color-body: #33332e;
+  --color-charcoal: #262622;
+  --color-mute: #62625b;
+  --color-ash: #91918c;
+  --color-stone: #c8c8c1;
+  --color-on-dark: #ffffff;
+
+  /* Semantic */
+  --color-error: #9e0a0a;
+  --color-error-deep: #cc001f;
+  --color-success-deep: #103c25;
+  --color-success-pale: #c7f0da;
+  --color-focus-outer: #435ee5;
+  --color-focus-inner: #ffffff;
+
+  /* Typography — Inter is the closest open-source substitute for Pin Sans */
+  --font-sans: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Spacing */
+  --sp-xxs: 4px;
+  --sp-xs: 6px;
+  --sp-sm: 8px;
+  --sp-md: 12px;
+  --sp-lg: 16px;
+  --sp-xl: 24px;
+  --sp-xxl: 32px;
+  --sp-section: 64px;
+
+  /* Border Radius */
+  --rd-none: 0px;
+  --rd-sm: 8px;
+  --rd-md: 16px;
+  --rd-lg: 32px;
+  --rd-full: 9999px;
+
+  /* Elevation */
+  --shadow-modal: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-body);
+  background: var(--color-surface-soft);
+  min-height: 100vh;
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.hidden { display: none !important; }
+
+/* ============================================================
+   COMPONENT: primary-nav (simplified)
+   ============================================================ */
+.nav-bar {
+  background: var(--color-canvas);
+  height: 64px;
+  min-height: 64px;
+  padding: 0 var(--sp-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-lg);
+  border-bottom: 1px solid var(--color-hairline);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.nav-bar .brand {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.nav-bar .brand-accent {
+  color: var(--color-primary);
+}
+
+.nav-bar .nav-summary {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-lg);
+  font-size: 14px;
+  color: var(--color-mute);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nav-bar .nav-summary .stat {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+}
+
+.nav-bar .nav-summary .stat strong {
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.nav-bar .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   COMPONENT: button-primary
+   ============================================================ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 14px;
+  height: 40px;
+  border: none;
+  border-radius: var(--rd-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn-primary:active { background: var(--color-primary-pressed); }
+
+/* ============================================================
+   COMPONENT: button-secondary
+   ============================================================ */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-secondary-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 14px;
+  height: 40px;
+  border: none;
+  border-radius: var(--rd-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn-secondary:active { background: var(--color-secondary-pressed); }
+
+/* ============================================================
+   COMPONENT: button-tertiary (ghost)
+   ============================================================ */
+.btn-tertiary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 14px;
+  height: 40px;
+  border: none;
+  border-radius: var(--rd-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+.btn-tertiary:hover { background: var(--color-surface-card); }
+
+/* ============================================================
+   MAIN LAYOUT: sidebar + content
+   ============================================================ */
+.main-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+#app.has-data {
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+/* ============================================================
+   SIDEBAR — desktop: vertical list / mobile: horizontal chips
+   ============================================================ */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--color-canvas);
+  border-right: 1px solid var(--color-hairline);
+  padding: var(--sp-lg) var(--sp-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  overflow-y: auto;
+}
+
+.sidebar .sidebar-header {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ash);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: var(--sp-xs) var(--sp-sm);
+  margin-bottom: var(--sp-xxs);
+  flex-shrink: 0;
+}
+
+.sidebar .sidebar-groups {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-md) var(--sp-sm);
+  border-radius: var(--rd-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+  text-align: left;
+  width: 100%;
+  flex-shrink: 0;
+}
+.sidebar-item:hover { background: var(--color-surface-card); }
+.sidebar-item:active { background: var(--color-secondary-bg); }
+
+.sidebar-item.active {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.sidebar-item .sib-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-item .sib-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--rd-full);
+  background: var(--color-stone);
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+.sidebar-item.active .sib-badge {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-on-dark);
+}
+
+.sidebar-footer {
+  padding-top: var(--sp-md);
+  border-top: 1px solid var(--color-hairline-soft);
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* ----- People section in sidebar ----- */
+#sidebarPeople {
+  border-top: 1px solid var(--color-hairline-soft);
+  padding-top: var(--sp-xs);
+  margin-top: var(--sp-xs);
+  flex-shrink: 0;
+  max-height: 35vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.person-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: 6px var(--sp-sm);
+  border-radius: var(--rd-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+  text-align: left;
+  width: 100%;
+  flex-shrink: 0;
+}
+.person-item:hover { background: var(--color-surface-card); }
+.person-item:active { background: var(--color-secondary-bg); }
+
+.person-item.active {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.person-item .p-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--rd-full);
+  background: var(--color-secondary-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+.person-item.active .p-avatar {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-on-dark);
+}
+
+.person-item .p-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-item .p-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--rd-full);
+  background: var(--color-stone);
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+.person-item.active .p-badge {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-on-dark);
+}
+
+/* ============================================================
+   TYPE FILTER CHIPS (above search bar)
+   ============================================================ */
+.type-chips {
+  display: flex;
+  gap: var(--sp-sm);
+  padding: var(--sp-md) var(--sp-xl) 0;
+  flex-shrink: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.type-chips::-webkit-scrollbar { display: none; }
+
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 14px;
+  height: 34px;
+  border: none;
+  border-radius: var(--rd-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+.type-chip:active { background: var(--color-secondary-pressed); }
+
+.type-chip.active {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.type-chip .t-label { flex-shrink: 0; }
+.type-chip .t-icon { margin-right: 2px; flex-shrink: 0; }
+
+.type-chip .t-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--rd-full);
+  background: var(--color-stone);
+  color: var(--color-ink);
+}
+.type-chip.active .t-badge {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-on-dark);
+}
+
+/* ============================================================
+   MESSAGE TYPE BADGE
+   ============================================================ */
+.msg-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-ash);
+  margin-left: var(--sp-sm);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.msg-type-badge.is-document { color: #7e238b; }
+.msg-type-badge.is-url { color: #435ee5; }
+
+/* ============================================================
+   CONTENT AREA (right panel)
+   ============================================================ */
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface-soft);
+}
+
+/* ============================================================
+   SEARCH BAR
+   ============================================================ */
+.search-bar-wrapper {
+  padding: var(--sp-lg) var(--sp-xl) 0;
+  flex-shrink: 0;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: var(--color-surface-card);
+  border-radius: var(--rd-full);
+  height: 40px;
+  padding: 0 var(--sp-lg);
+  gap: var(--sp-sm);
+  transition: background 0.15s ease, border 0.15s ease;
+  border: 1px solid transparent;
+}
+.search-bar:focus-within {
+  background: var(--color-canvas);
+  border-color: var(--color-ash);
+}
+
+.search-bar .sb-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-ash);
+}
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-ink);
+  outline: none;
+  min-width: 0;
+}
+.search-bar input::placeholder {
+  color: var(--color-ash);
+}
+
+.search-bar .sb-clear {
+  display: none;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: var(--color-stone);
+  border-radius: var(--rd-full);
+  cursor: pointer;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-canvas);
+  font-size: 12px;
+  line-height: 1;
+}
+.search-bar .sb-clear.visible {
+  display: inline-flex;
+}
+
+.search-status {
+  font-size: 12px;
+  color: var(--color-mute);
+  padding: var(--sp-xs) var(--sp-xl) 0;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   SEARCH HIGHLIGHT
+   ============================================================ */
+mark {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-card));
+  color: inherit;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+/* ============================================================
+   FILTER CHIPS — mobile-only (≤768px)
+   ============================================================ */
+.filter-chips {
+  display: none;
+  gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-lg);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-hairline);
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 14px;
+  height: 36px;
+  border: none;
+  border-radius: var(--rd-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+.filter-chip:active { background: var(--color-secondary-pressed); }
+
+.filter-chip.active {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+
+.filter-chip .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--rd-full);
+  background: var(--color-stone);
+  color: var(--color-ink);
+}
+.filter-chip.active .badge {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-on-dark);
+}
+
+/* ============================================================
+   COMPONENT: pin-card (message bubble)
+   ============================================================ */
+.message-list {
+  flex: 1;
+  padding: var(--sp-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
+  overflow-y: auto;
+}
+
+.message-card {
+  background: var(--color-canvas);
+  border-radius: var(--rd-md);
+  padding: var(--sp-lg);
+  border: 1px solid var(--color-hairline-soft);
+  transition: border-color 0.15s ease;
+}
+
+.message-card.is-system {
+  background: var(--color-surface-card);
+  border-color: transparent;
+  text-align: center;
+}
+
+.message-card .msg-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-sm);
+}
+
+.message-card .msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rd-full);
+  background: var(--color-secondary-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.message-card.is-system .msg-avatar {
+  display: none;
+}
+
+.message-card .msg-sender {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.message-card .msg-time {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-mute);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.message-card .msg-body {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-body);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.message-card.is-system .msg-body {
+  font-size: 14px;
+  color: var(--color-mute);
+  font-style: italic;
+}
+
+/* ============================================================
+   COMPONENT: drag-drop zone
+   ============================================================ */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.drop-zone-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-xl);
+}
+
+.drop-zone {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--sp-section) var(--sp-xxl);
+  border: 2px dashed var(--color-hairline);
+  border-radius: var(--rd-lg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  background: var(--color-canvas);
+}
+
+.drop-zone:hover {
+  border-color: var(--color-ash);
+}
+
+.drop-zone.drag-over {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-canvas));
+}
+
+.drop-zone .dz-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto var(--sp-lg);
+  border-radius: var(--rd-full);
+  background: var(--color-surface-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-zone .dz-icon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--color-ash);
+}
+
+.drop-zone .dz-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-ink);
+  margin-bottom: var(--sp-sm);
+}
+
+.drop-zone .dz-sub {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-mute);
+  margin-bottom: var(--sp-xl);
+}
+
+.drop-zone .dz-or {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-ash);
+  margin: var(--sp-lg) 0;
+}
+
+/* ============================================================
+   ERROR CARD
+   ============================================================ */
+.error-card {
+  max-width: 520px;
+  margin: var(--sp-xl) auto;
+  padding: var(--sp-lg);
+  background: var(--color-canvas);
+  border-radius: var(--rd-md);
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.page-footer {
+  background: var(--color-canvas);
+  padding: var(--sp-xxl) var(--sp-xl);
+  border-top: 1px solid var(--color-hairline);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-mute);
+  margin-top: auto;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .main-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .filter-chips {
+    display: flex;
+  }
+
+  .filter-chips.person-chips {
+    border-top: 1px solid var(--color-hairline-soft);
+    padding-top: var(--sp-xs);
+    margin-top: -1px;
+  }
+
+  .search-bar-wrapper {
+    padding: var(--sp-sm) var(--sp-md) 0;
+  }
+
+  .type-chips {
+    padding: var(--sp-sm) var(--sp-md) 0;
+    gap: 6px;
+  }
+  .type-chip {
+    font-size: 12px;
+    padding: 5px 12px;
+    height: 30px;
+  }
+
+  .search-status {
+    padding: var(--sp-xxs) var(--sp-md) 0;
+  }
+
+  .nav-bar {
+    height: 80px;
+    min-height: 80px;
+    flex-wrap: wrap;
+    align-content: center;
+    padding: var(--sp-sm) var(--sp-lg);
+    gap: 2px var(--sp-sm);
+  }
+  .nav-bar .nav-summary {
+    order: 3;
+    flex: 0 0 100%;
+    font-size: 12px;
+    gap: var(--sp-sm);
+    overflow-x: auto;
+    white-space: nowrap;
+    min-height: 0;
+  }
+  .nav-bar .nav-summary .stat {
+    white-space: nowrap;
+  }
+
+  .message-list {
+    padding: var(--sp-md);
+    gap: var(--sp-xs);
+  }
+
+  .message-card {
+    padding: var(--sp-md);
+  }
+  .message-card .msg-sender {
+    font-size: 14px;
+  }
+  .message-card .msg-body {
+    font-size: 15px;
+  }
+  .message-card .msg-time {
+    font-size: 12px;
+  }
+
+  .drop-zone {
+    padding: var(--sp-xxl) var(--sp-lg);
+  }
+  .drop-zone .dz-title {
+    font-size: 18px;
+  }
+  .drop-zone .dz-sub {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-bar .nav-actions .btn-secondary span,
+  .nav-bar .nav-actions .btn-tertiary span {
+    display: none;
+  }
+  .message-list {
+    padding: var(--sp-sm);
+  }
+  .drop-zone-wrapper {
+    padding: var(--sp-md);
+  }
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+  .nav-bar { position: static; }
+  .sidebar { display: none; }
+  .filter-chips { display: none !important; }
+  .type-chips { display: none; }
+  .search-bar-wrapper { display: none; }
+  .message-list { max-width: 100%; padding: 0; }
+  .message-card { break-inside: avoid; border: 1px solid #ddd; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ==================== LOADED STATE (hidden on startup) ==================== -->
+  <nav id="navBar" class="nav-bar hidden">
+    <div class="brand"><span class="brand-accent">📋</span> 聊天记录</div>
+    <div class="nav-summary" id="navSummary"></div>
+    <div class="nav-actions">
+      <button class="btn-secondary" id="reloadBtn" title="重新导入">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>重新导入</span>
+      </button>
+      <button class="btn-tertiary" id="clearBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>清除</span>
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- ==================== ERROR DISPLAY ==================== -->
+  <div id="errorDisplay"></div>
+
+  <!-- ==================== MAIN LAYOUT (data loaded) ==================== -->
+  <div class="main-layout hidden" id="mainLayout">
+    <!-- SIDEBAR: group list + people -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">群组</div>
+      <div class="sidebar-groups" id="sidebarGroups"></div>
+      <div id="sidebarPeople"></div>
+      <div class="sidebar-footer">
+        <button class="btn-tertiary" id="reloadBtnSidebar" style="width:100%;justify-content:flex-start;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          重新导入
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT: type chips + search + messages -->
+    <div class="content-area">
+      <div class="type-chips" id="typeChips"></div>
+      <div class="search-bar-wrapper">
+        <div class="search-bar" id="searchBar">
+          <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="搜索消息内容或发送者…" autocomplete="off">
+          <button class="sb-clear" id="searchClear">✕</button>
+        </div>
+      </div>
+      <div class="search-status hidden" id="searchStatus"></div>
+      <div id="messageList" class="message-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE FILTER CHIPS ==================== -->
+  <div id="groupFilterMobile" class="filter-chips hidden"></div>
+  <div id="personFilterMobile" class="filter-chips person-chips hidden"></div>
+
+  <!-- ==================== DROP ZONE (initial / fallback state) ==================== -->
+  <div class="drop-zone-wrapper" id="dropZoneWrapper">
+    <div class="drop-zone" id="dropZone">
+      <div class="dz-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="dz-title">拖拽 JSON 文件到此处</div>
+      <div class="dz-sub">飞书消息导出文件 &middot; <code>.json</code></div>
+      <button class="btn-primary" id="filePickerBtn">选择文件</button>
+      <div class="dz-or">或拖拽文件到任意位置</div>
+    </div>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="page-footer">
+    聊天记录查看器 &middot; 数据仅在本地浏览器中处理
+  </footer>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  let data = null;
+  let currentGroupKey = null;
+  let currentPerson = null;   // null = all people
+  let messageType = 'all';    // 'all' | 'text' | 'url' | 'document'
+  let searchQuery = '';
+  let searchDebounce = null;
+
+  // DOM refs
+  const dropZone = document.getElementById('dropZone');
+  const dropZoneWrapper = document.getElementById('dropZoneWrapper');
+  const fileInput = document.getElementById('fileInput');
+  const filePickerBtn = document.getElementById('filePickerBtn');
+  const navBar = document.getElementById('navBar');
+  const navSummary = document.getElementById('navSummary');
+  const mainLayout = document.getElementById('mainLayout');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarGroups = document.getElementById('sidebarGroups');
+  const sidebarPeople = document.getElementById('sidebarPeople');
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  const searchStatus = document.getElementById('searchStatus');
+  const messageList = document.getElementById('messageList');
+  const errorDisplay = document.getElementById('errorDisplay');
+  const typeChips = document.getElementById('typeChips');
+  const groupFilterMobile = document.getElementById('groupFilterMobile');
+  const personFilterMobile = document.getElementById('personFilterMobile');
+  const reloadBtns = document.querySelectorAll('#reloadBtn, #reloadBtnSidebar');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // ============================================================
+  // MESSAGE TYPE DETECTION
+  // ============================================================
+  const TYPE_PATTERNS = {
+    document: /【图片】|【文件】|【文档】|【视频】|【音频】|【附件】|【表情】/,
+    url: /https?:\/\/[^\s]+/
+  };
+
+  function getMessageType(msg) {
+    if (msg.sender === '?') return 'system';
+    if (TYPE_PATTERNS.document.test(msg.content)) return 'document';
+    if (TYPE_PATTERNS.url.test(msg.content)) return 'url';
+    return 'text';
+  }
+
+  function getTypeIcon(type) {
+    switch (type) {
+      case 'document': return '📄';
+      case 'url': return '🔗';
+      case 'text': return '💬';
+      case 'system': return '⚙';
+      default: return '';
+    }
+  }
+
+  function getTypeLabel(type) {
+    switch (type) {
+      case 'document': return '文件';
+      case 'url': return '链接';
+      case 'text': return '文字';
+      case 'system': return '系统';
+      default: return '全部';
+    }
+  }
+
+  // ============================================================
+  // EXTRACT PERSONS
+  // ============================================================
+  function extractPersons() {
+    if (!data) return {};
+    var map = {};
+    var groups = data.groups;
+    Object.keys(groups).forEach(function(gk) {
+      (groups[gk].messages || []).forEach(function(msg) {
+        if (msg.sender === '?') return;
+        if (!map[msg.sender]) {
+          map[msg.sender] = { total: 0, groups: {} };
+        }
+        map[msg.sender].total++;
+        if (!map[msg.sender].groups[gk]) map[msg.sender].groups[gk] = 0;
+        map[msg.sender].groups[gk]++;
+      });
+    });
+    // Return as sorted array for convenience
+    var arr = Object.keys(map).map(function(name) {
+      return { name: name, total: map[name].total, groupCounts: map[name].groups };
+    });
+    arr.sort(function(a, b) { return b.total - a.total; });
+    return arr;
+  }
+
+  function getPersonCountInGroup(personName, groupKey) {
+    // Compute on demand from current data
+    if (!data || !groupKey || !data.groups[groupKey]) return 0;
+    var msgs = data.groups[groupKey].messages || [];
+    var count = 0;
+    for (var i = 0; i < msgs.length; i++) {
+      if (msgs[i].sender === personName) count++;
+    }
+    return count;
+  }
+
+  function getTypeCountInGroup(type, groupKey) {
+    if (!data || !groupKey || !data.groups[groupKey]) return 0;
+    var msgs = data.groups[groupKey].messages || [];
+    var count = 0;
+    for (var i = 0; i < msgs.length; i++) {
+      if (getMessageType(msgs[i]) === type) count++;
+    }
+    return count;
+  }
+
+  // ============================================================
+  // VALIDATE JSON STRUCTURE
+  // ============================================================
+  function validateData(obj) {
+    if (!obj || typeof obj !== 'object') throw new Error('无效的 JSON 格式：需要一个对象');
+    if (!obj.export_time) throw new Error('缺少必需字段：export_time');
+    if (!obj.source) throw new Error('缺少必需字段：source');
+    if (obj.total_groups === undefined) throw new Error('缺少必需字段：total_groups');
+    if (obj.total_messages === undefined) throw new Error('缺少必需字段：total_messages');
+    if (!obj.groups || typeof obj.groups !== 'object') throw new Error('缺少必需字段：groups');
+    const keys = Object.keys(obj.groups);
+    if (keys.length === 0) throw new Error('groups 对象为空，没有群聊数据');
+    for (const key of keys) {
+      const g = obj.groups[key];
+      if (!g.group_name) throw new Error(`群组 "${key}" 缺少 group_name`);
+      if (!Array.isArray(g.messages)) throw new Error(`群组 "${key}" 缺少 messages 数组`);
+      for (let i = 0; i < g.messages.length; i++) {
+        const m = g.messages[i];
+        if (!m.timestamp || !m.sender || m.content === undefined) {
+          throw new Error(`群组 "${g.group_name}" 第 ${i+1} 条消息缺少必需字段（timestamp/sender/content）`);
+        }
+      }
+    }
+    return true;
+  }
+
+  // ============================================================
+  // PARSE FILE
+  // ============================================================
+  function loadFile(file) {
+    clearError();
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const text = e.target.result;
+        const obj = JSON.parse(text);
+        validateData(obj);
+        data = obj;
+        currentGroupKey = Object.keys(data.groups)[0];
+        currentPerson = null;
+        messageType = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        renderView();
+      } catch (err) {
+        showError(err.message || '文件解析失败，请确认是有效的 JSON 文件');
+        data = null;
+        currentGroupKey = null;
+        currentPerson = null;
+        searchQuery = '';
+        renderView();
+      }
+    };
+    reader.onerror = function() {
+      showError('文件读取失败，请重试');
+      data = null;
+      currentGroupKey = null;
+      currentPerson = null;
+      searchQuery = '';
+      renderView();
+    };
+    reader.readAsText(file);
+  }
+
+  // ============================================================
+  // ERROR DISPLAY
+  // ============================================================
+  function showError(msg) {
+    errorDisplay.innerHTML = '<div class="error-card">' + escapeHtml(msg) + '</div>';
+  }
+
+  function clearError() {
+    errorDisplay.innerHTML = '';
+  }
+
+  function escapeHtml(str) {
+    if (typeof str !== 'string') return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ============================================================
+  // TEXT HIGHLIGHT
+  // ============================================================
+  function highlightText(text, query) {
+    if (!query || !text) return escapeHtml(text);
+    const escaped = escapeHtml(text);
+    const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(' + q + ')', 'gi');
+    return escaped.replace(re, '<mark>$1</mark>');
+  }
+
+  // ============================================================
+  // RENDER
+  // ============================================================
+  function renderView() {
+    if (!data) {
+      dropZoneWrapper.classList.remove('hidden');
+      navBar.classList.add('hidden');
+      mainLayout.classList.add('hidden');
+      groupFilterMobile.classList.add('hidden');
+      personFilterMobile.classList.add('hidden');
+      return;
+    }
+
+    dropZoneWrapper.classList.add('hidden');
+    navBar.classList.remove('hidden');
+    mainLayout.classList.remove('hidden');
+    document.getElementById('app').classList.add('has-data');
+
+    renderNavSummary();
+    renderSidebar();
+    renderTypeChips();
+    renderSidebarPeople();
+    renderMobileChips();
+    renderMobilePersonChips();
+    renderSearchStatus();
+    renderMessages();
+  }
+
+  function renderNavSummary() {
+    const groups = Object.keys(data.groups);
+    const totalMsgs = groups.reduce(function(sum, k) {
+      return sum + (data.groups[k].messages ? data.groups[k].messages.length : 0);
+    }, 0);
+    navSummary.innerHTML =
+      '<span class="stat"><strong>' + escapeHtml(data.export_time) + '</strong></span>' +
+      '<span class="stat">来源 <strong>' + escapeHtml(data.source) + '</strong></span>' +
+      '<span class="stat">' + data.total_groups + ' 个群组</span>' +
+      '<span class="stat">' + totalMsgs + ' 条消息</span>';
+  }
+
+  // ----- SIDEBAR: groups -----
+  function renderSidebar() {
+    const keys = Object.keys(data.groups);
+    sidebarGroups.innerHTML = keys.map(function(key) {
+      const g = data.groups[key];
+      const count = g.messages ? g.messages.length : 0;
+      const active = key === currentGroupKey ? 'active' : '';
+      return '<button class="sidebar-item ' + active + '" data-group="' + escapeHtml(key) + '">' +
+        '<span class="sib-name">' + escapeHtml(g.group_name) + '</span>' +
+        '<span class="sib-badge">' + count + '</span>' +
+        '</button>';
+    }).join('');
+
+    sidebarGroups.querySelectorAll('.sidebar-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        var key = this.dataset.group;
+        if (key !== currentGroupKey) {
+          currentGroupKey = key;
+          currentPerson = null;
+          messageType = 'all';
+          searchQuery = '';
+          searchInput.value = '';
+          renderSidebar();
+          renderTypeChips();
+          renderSidebarPeople();
+          renderMobileChips();
+          renderMobilePersonChips();
+          renderSearchStatus();
+          renderMessages();
+        }
+      });
+    });
+  }
+
+  // ----- SIDEBAR: people -----
+  function renderSidebarPeople() {
+    var persons = extractPersons();
+    if (persons.length === 0) {
+      sidebarPeople.innerHTML = '';
+      return;
+    }
+
+    sidebarPeople.innerHTML = '<div class="sidebar-header" style="margin-top:2px;">成员</div>' +
+      persons.map(function(p) {
+        var count = currentGroupKey ? getPersonCountInGroup(p.name, currentGroupKey) : p.total;
+        if (count === 0) return '';
+        var active = p.name === currentPerson ? 'active' : '';
+        var initial = p.name.charAt(0).toUpperCase();
+        return '<button class="person-item ' + active + '" data-person="' + escapeHtml(p.name) + '">' +
+          '<span class="p-avatar">' + escapeHtml(initial) + '</span>' +
+          '<span class="p-name">' + escapeHtml(p.name) + '</span>' +
+          '<span class="p-badge">' + count + '</span>' +
+          '</button>';
+      }).filter(function(s) { return s !== ''; }).join('');
+
+    sidebarPeople.querySelectorAll('.person-item').forEach(function(item) {
+      item.addEventListener('click', function() {
+        var name = this.dataset.person;
+        if (name === currentPerson) {
+          currentPerson = null; // toggle off
+        } else {
+          currentPerson = name;
+        }
+        searchQuery = '';
+        searchInput.value = '';
+        renderSidebarPeople();
+        renderTypeChips();
+        renderMobilePersonChips();
+        renderSearchStatus();
+        renderMessages();
+      });
+    });
+  }
+
+  // ----- TYPE CHIPS -----
+  function renderTypeChips() {
+    var types = ['all', 'text', 'url', 'document'];
+    var groupMessages = currentGroupKey ? (data.groups[currentGroupKey].messages || []) : [];
+
+    typeChips.innerHTML = types.map(function(t) {
+      var count;
+      if (t === 'all') {
+        count = groupMessages.length;
+      } else {
+        count = groupMessages.filter(function(m) { return getMessageType(m) === t; }).length;
+      }
+      var active = t === messageType ? 'active' : '';
+      var label = t === 'all' ? '全部' : getTypeLabel(t);
+      var icon = t === 'all' ? '☰' : getTypeIcon(t);
+      return '<button class="type-chip ' + active + '" data-type="' + t + '">' +
+        '<span class="t-icon">' + icon + '</span>' +
+        '<span class="t-label">' + label + '</span>' +
+        '<span class="t-badge">' + count + '</span>' +
+        '</button>';
+    }).join('');
+
+    typeChips.querySelectorAll('.type-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        var t = this.dataset.type;
+        if (t !== messageType) {
+          messageType = t;
+          renderTypeChips();
+          renderSearchStatus();
+          renderMessages();
+        }
+      });
+    });
+  }
+
+  // ----- MOBILE GROUP CHIPS -----
+  function renderMobileChips() {
+    var isMobile = window.innerWidth <= 768;
+    if (!isMobile) {
+      groupFilterMobile.classList.add('hidden');
+      return;
+    }
+    groupFilterMobile.classList.remove('hidden');
+
+    var keys = Object.keys(data.groups);
+    groupFilterMobile.innerHTML = keys.map(function(key) {
+      var g = data.groups[key];
+      var count = g.messages ? g.messages.length : 0;
+      var active = key === currentGroupKey ? 'active' : '';
+      return '<button class="filter-chip ' + active + '" data-group-mobile="' + escapeHtml(key) + '">' +
+        escapeHtml(g.group_name) +
+        ' <span class="badge">' + count + '</span>' +
+        '</button>';
+    }).join('');
+
+    groupFilterMobile.querySelectorAll('.filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        var key = this.dataset.groupMobile;
+        if (key !== currentGroupKey) {
+          currentGroupKey = key;
+          currentPerson = null;
+          messageType = 'all';
+          searchQuery = '';
+          searchInput.value = '';
+          renderSidebar();
+          renderTypeChips();
+          renderSidebarPeople();
+          renderMobileChips();
+          renderMobilePersonChips();
+          renderSearchStatus();
+          renderMessages();
+          this.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    });
+  }
+
+  // ----- MOBILE PERSON CHIPS -----
+  function renderMobilePersonChips() {
+    var isMobile = window.innerWidth <= 768;
+    if (!isMobile) {
+      personFilterMobile.classList.add('hidden');
+      return;
+    }
+    var persons = extractPersons();
+    if (persons.length === 0) {
+      personFilterMobile.classList.add('hidden');
+      return;
+    }
+    // Only show persons who have messages in the current group
+    var activePersons = persons.filter(function(p) {
+      return currentGroupKey ? getPersonCountInGroup(p.name, currentGroupKey) > 0 : p.total > 0;
+    });
+    if (activePersons.length === 0) {
+      personFilterMobile.classList.add('hidden');
+      return;
+    }
+    personFilterMobile.classList.remove('hidden');
+
+    // "All" chip + each person
+    var allActive = currentPerson === null ? 'active' : '';
+    var html = '<button class="filter-chip ' + allActive + '" data-person-mobile="">全部成员</button>';
+    html += activePersons.map(function(p) {
+      var count = currentGroupKey ? getPersonCountInGroup(p.name, currentGroupKey) : p.total;
+      var active = p.name === currentPerson ? 'active' : '';
+      return '<button class="filter-chip ' + active + '" data-person-mobile="' + escapeHtml(p.name) + '">' +
+        escapeHtml(p.name) +
+        ' <span class="badge">' + count + '</span>' +
+        '</button>';
+    }).join('');
+    personFilterMobile.innerHTML = html;
+
+    personFilterMobile.querySelectorAll('.filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        var name = this.dataset.personMobile;
+        if (name === '' || name === currentPerson) {
+          currentPerson = name || null;
+        } else {
+          currentPerson = name;
+        }
+        searchQuery = '';
+        searchInput.value = '';
+        renderSidebarPeople();
+        renderMobilePersonChips();
+        renderSearchStatus();
+        renderMessages();
+      });
+    });
+  }
+
+  // ----- SEARCH STATUS -----
+  function renderSearchStatus() {
+    var total = getCurrentMessages().length;
+    var filtered = getFilteredMessages();
+
+    var parts = [];
+    if (currentPerson) parts.push('发送者: ' + currentPerson);
+    if (messageType !== 'all') parts.push('类型: ' + getTypeLabel(messageType));
+    if (searchQuery) parts.push('搜索: "' + searchQuery + '"');
+
+    if (parts.length === 0) {
+      searchStatus.classList.add('hidden');
+      searchClear.classList.remove('visible');
+      return;
+    }
+
+    searchStatus.classList.remove('hidden');
+    if (filtered.length === 0) {
+      searchStatus.textContent = '未找到匹配的消息 — ' + parts.join(' · ');
+    } else {
+      searchStatus.textContent = '找到 ' + filtered.length + ' 条（共 ' + total + ' 条）— ' + parts.join(' · ');
+    }
+    searchClear.classList.add('visible');
+  }
+
+  function getCurrentMessages() {
+    if (!currentGroupKey || !data || !data.groups[currentGroupKey]) return [];
+    return data.groups[currentGroupKey].messages || [];
+  }
+
+  function getFilteredMessages() {
+    var msgs = getCurrentMessages();
+    var q = searchQuery.toLowerCase();
+
+    return msgs.filter(function(m) {
+      // Person filter
+      if (currentPerson && m.sender !== currentPerson) return false;
+      // Type filter
+      if (messageType !== 'all' && getMessageType(m) !== messageType) return false;
+      // Search query
+      if (q) {
+        return m.content.toLowerCase().indexOf(q) !== -1 ||
+               m.sender.toLowerCase().indexOf(q) !== -1;
+      }
+      return true;
+    });
+  }
+
+  // ----- MESSAGES -----
+  function renderMessages() {
+    if (!currentGroupKey || !data || !data.groups[currentGroupKey]) {
+      messageList.innerHTML = '<div class="message-card is-system"><div class="msg-body">请选择一个群组</div></div>';
+      return;
+    }
+
+    var messages = getFilteredMessages();
+    if (messages.length === 0) {
+      var emptyMsg = '暂无消息';
+      if (currentPerson) emptyMsg = '没有 ' + escapeHtml(currentPerson) + ' 的消息';
+      if (messageType !== 'all') emptyMsg += '（类型: ' + getTypeLabel(messageType) + '）';
+      if (searchQuery) emptyMsg += '（搜索: "' + escapeHtml(searchQuery) + '"）';
+      messageList.innerHTML = '<div class="message-card is-system"><div class="msg-body">' + emptyMsg + '</div></div>';
+      return;
+    }
+
+    // Sort by timestamp ascending
+    var sorted = messages.slice().sort(function(a, b) {
+      return a.timestamp.localeCompare(b.timestamp);
+    });
+
+    messageList.innerHTML = sorted.map(function(msg) {
+      var type = getMessageType(msg);
+      var isSys = type === 'system';
+      var avatarLetter = isSys ? '' : msg.sender.charAt(0).toUpperCase();
+      var senderName = isSys ? '系统消息' : highlightText(msg.sender, searchQuery);
+      var content = highlightText(msg.content, searchQuery);
+      var time = escapeHtml(msg.timestamp);
+      var typeIcon = getTypeIcon(type);
+      var typeCss = type === 'document' ? 'is-document' : (type === 'url' ? 'is-url' : '');
+
+      var html = '<div class="message-card' + (isSys ? ' is-system' : '') + '">';
+      if (!isSys) {
+        html += '<div class="msg-header">' +
+          '<div class="msg-avatar">' + escapeHtml(avatarLetter) + '</div>' +
+          '<span class="msg-sender">' + senderName + '</span>' +
+          '<span class="msg-type-badge ' + typeCss + '">' + typeIcon + ' ' + getTypeLabel(type) + '</span>' +
+          '<span class="msg-time">' + time + '</span>' +
+          '</div>';
+      }
+      html += '<div class="msg-body">' + content + '</div>';
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  // ============================================================
+  // WINDOW RESIZE
+  // ============================================================
+  var resizeTimer = null;
+  window.addEventListener('resize', function() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      if (data) {
+        renderMobileChips();
+        renderMobilePersonChips();
+      }
+    }, 150);
+  });
+
+  // ============================================================
+  // DRAG & DROP
+  // ============================================================
+  function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function highlight() {
+    dropZone.classList.add('drag-over');
+  }
+
+  function unhighlight() {
+    dropZone.classList.remove('drag-over');
+  }
+
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function(evt) {
+    document.addEventListener(evt, preventDefaults, false);
+  });
+
+  ['dragenter', 'dragover'].forEach(function(evt) {
+    document.addEventListener(evt, highlight, false);
+  });
+
+  ['dragleave', 'drop'].forEach(function(evt) {
+    document.addEventListener(evt, unhighlight, false);
+  });
+
+  document.addEventListener('drop', function(e) {
+    var files = e.dataTransfer.files;
+    if (files.length > 0) {
+      var file = files[0];
+      if (file.type === 'application/json' || file.name.endsWith('.json')) {
+        loadFile(file);
+      } else {
+        showError('请拖入一个 JSON 文件（.json）');
+      }
+    }
+  }, false);
+
+  // ============================================================
+  // FILE PICKER
+  // ============================================================
+  filePickerBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    fileInput.click();
+  });
+
+  dropZone.addEventListener('click', function() {
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function() {
+    if (this.files.length > 0) {
+      loadFile(this.files[0]);
+    }
+    this.value = '';
+  });
+
+  // ============================================================
+  // RELOAD
+  // ============================================================
+  reloadBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      fileInput.click();
+    });
+  });
+
+  // ============================================================
+  // CLEAR
+  // ============================================================
+  clearBtn.addEventListener('click', function() {
+    if (data && !confirm('确定要清除当前数据吗？')) return;
+    data = null;
+    currentGroupKey = null;
+    currentPerson = null;
+    messageType = 'all';
+    searchQuery = '';
+    searchInput.value = '';
+    clearError();
+    document.getElementById('app').classList.remove('has-data');
+    renderView();
+  });
+
+  // ============================================================
+  // SEARCH INPUT
+  // ============================================================
+  searchInput.addEventListener('input', function() {
+    var val = this.value;
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(function() {
+      searchQuery = val;
+      renderSearchStatus();
+      renderMessages();
+    }, 200);
+  });
+
+  searchClear.addEventListener('click', function() {
+    searchQuery = '';
+    searchInput.value = '';
+    searchInput.focus();
+    renderSearchStatus();
+    renderMessages();
+  });
+
+  // ============================================================
+  // KEYBOARD
+  // ============================================================
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      if (currentPerson) {
+        currentPerson = null;
+        renderSidebarPeople();
+        renderMobilePersonChips();
+        renderSearchStatus();
+        renderMessages();
+        return;
+      }
+      if (messageType !== 'all') {
+        messageType = 'all';
+        renderTypeChips();
+        renderSearchStatus();
+        renderMessages();
+        return;
+      }
+      if (searchQuery) {
+        searchQuery = '';
+        searchInput.value = '';
+        renderSearchStatus();
+        renderMessages();
+        return;
+      }
+      if (data) {
+        if (confirm('确定要清除当前数据吗？')) {
+          data = null;
+          currentGroupKey = null;
+          currentPerson = null;
+          messageType = 'all';
+          searchQuery = '';
+          searchInput.value = '';
+          clearError();
+          document.getElementById('app').classList.remove('has-data');
+          renderView();
+        }
+      }
+    }
+  });
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  renderView();
+
+})();
+</script>
+</body>
+</html>

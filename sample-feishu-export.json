@@ -1,0 +1,74 @@
+{
+  "export_time": "2026-04-03 14:30:00",
+  "source": "飞书消息导出",
+  "time_range": "2026-03-01 ~ 2026-04-03",
+  "total_groups": 2,
+  "total_messages": 9,
+  "groups": {
+    "group_product": {
+      "group_name": "产品团队",
+      "export_info": {
+        "export_time": "2026-04-03 14:30:00",
+        "message_count": 5
+      },
+      "message_count": 5,
+      "messages": [
+        {
+          "timestamp": "2026-04-01 09:29",
+          "sender": "Nico",
+          "content": "欢迎我们新加入的设计师 @小雨 大家鼓掌 👏"
+        },
+        {
+          "timestamp": "2026-04-01 09:31",
+          "sender": "小雨",
+          "content": "谢谢大家！很高兴加入团队 🎉"
+        },
+        {
+          "timestamp": "2026-04-01 10:15",
+          "sender": "Nico",
+          "content": "@小雨 这是最近的产品需求文档，你先熟悉一下：https://example.com/docs/prd-v2"
+        },
+        {
+          "timestamp": "2026-04-02 14:00",
+          "sender": "小明",
+          "content": "【图片】新版本的首页设计稿，大家看看有什么意见"
+        },
+        {
+          "timestamp": "2026-04-02 14:05",
+          "sender": "Nico",
+          "content": "整体方向不错。搜索栏的位置可以再往上移8px，保持和logo对齐"
+        }
+      ]
+    },
+    "group_random": {
+      "group_name": "闲聊群",
+      "export_info": {
+        "export_time": "2026-04-03 14:30:00",
+        "message_count": 4
+      },
+      "message_count": 4,
+      "messages": [
+        {
+          "timestamp": "2026-04-01 12:00",
+          "sender": "?",
+          "content": "「小雨」加入了群聊"
+        },
+        {
+          "timestamp": "2026-04-01 12:01",
+          "sender": "阿花",
+          "content": "新同事来了！中午一起吃饭吗？"
+        },
+        {
+          "timestamp": "2026-04-01 12:02",
+          "sender": "小雨",
+          "content": "好呀好呀，有什么推荐的吗？"
+        },
+        {
+          "timestamp": "2026-04-01 12:05",
+          "sender": "阿花",
+          "content": "楼下新开的日料不错，我带你去！🍣"
+        }
+      ]
+    }
+  }
+}
